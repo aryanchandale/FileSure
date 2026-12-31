@@ -1,4 +1,4 @@
-import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { filingsFile } from '../../data/source';
 import { cleanFilings } from '../../domain/filings';
 import { describeFiling, getObservations, getYears, type Year } from '../../domain/report';
@@ -13,7 +13,11 @@ const latest = usable[usable.length - 1];
 const observations = getObservations(filingsFile);
 
 const crore = (n: number) => `₹${n.toFixed(2)} crore`;
-const result = (y: Year) => `${y.profit! < 0 ? 'loss' : 'profit'} of ${crore(Math.abs(y.profit!))}`;
+const result = (y: Year) => (
+  <span className={y.profit! < 0 ? 'text-loss' : undefined}>
+    {y.profit! < 0 ? 'loss' : 'profit'} of {crore(Math.abs(y.profit!))}
+  </span>
+);
 
 export function Summary({ open }: { open: OpenSources }) {
   if (!first || !latest) return <Card>No usable accounts.</Card>;
@@ -39,7 +43,7 @@ export function Highlights({ open }: { open: OpenSources }) {
       {items.map(({ label, value }) => (
         <Card key={label}>
           <p className="text-sm text-muted">{label}, {latest.year}</p>
-          <p className="text-2xl font-semibold">{crore(value)}</p>
+          <p className={`text-2xl font-semibold ${label === 'Loss' ? 'text-loss' : ''}`}>{crore(value)}</p>
           <SourceLinks ids={[latest.filing!.id]} open={open} />
         </Card>
       ))}
@@ -51,7 +55,7 @@ export function Performance({ open }: { open: OpenSources }) {
   const data = years.map((y) => ({ year: y.year, Revenue: y.suspect ? null : y.revenue, Profit: y.suspect ? null : y.profit }));
   return (
     <Card>
-      <p className="text-sm text-muted">₹ crore. A gap means no accounts, or figures that look wrong.</p>
+      <p className="text-sm text-muted">₹ crore. Losses are shown in red. A gap means no accounts, or figures that look wrong.</p>
       <div className="h-72" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
@@ -61,7 +65,11 @@ export function Performance({ open }: { open: OpenSources }) {
             <Tooltip formatter={(v) => crore(Number(v))} />
             <Legend />
             <Bar dataKey="Revenue" fill="var(--color-accent)" />
-            <Bar dataKey="Profit" fill="var(--color-profit)" />
+            <Bar dataKey="Profit" fill="var(--color-profit)">
+              {data.map((d) => (
+                <Cell key={d.year} fill={(d.Profit ?? 0) < 0 ? 'var(--color-loss)' : 'var(--color-profit)'} />
+              ))}
+            </Bar>
           </BarChart>
         </ResponsiveContainer>
       </div>
