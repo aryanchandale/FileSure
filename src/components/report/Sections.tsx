@@ -1,6 +1,19 @@
-import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  Cell,
+  DefaultTooltipContent,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+  type TooltipContentProps,
+} from 'recharts';
 import { filingsFile } from '../../data/source';
 import { cleanFilings } from '../../domain/filings';
+import { explainGap } from '../../domain/gaps';
 import { groupByYear } from '../../domain/timeline';
 import { describeFiling, getObservations, getYears, type Year } from '../../domain/report';
 import { formatDate } from '../../lib/format';
@@ -42,6 +55,20 @@ const result = (y: Year) => (
   </span>
 );
 
+/** Years with no bar explain why; other years keep the usual tooltip. */
+function ChartTooltip(props: TooltipContentProps) {
+  const year = years.find((y) => y.year === props.label);
+  const gap = year && explainGap(year);
+  if (!gap) return <DefaultTooltipContent {...props} />;
+  if (!props.active) return null;
+  return (
+    <div className="w-52 rounded-md border border-line bg-surface p-3 text-xs whitespace-normal shadow-sm">
+      <p className="font-semibold">{gap.title}</p>
+      <p className="mt-1 text-muted">{gap.reason}</p>
+    </div>
+  );
+}
+
 export function Summary({ open }: { open: OpenSources }) {
   if (!first || !latest) return <Card>No usable accounts.</Card>;
   return (
@@ -78,7 +105,7 @@ export function Performance({ open }: { open: OpenSources }) {
   const data = years.map((y) => ({ year: y.year, Revenue: y.suspect ? null : y.revenue, Result: y.suspect ? null : y.profit }));
   return (
     <Card>
-      <p className="text-sm text-muted">₹ crore. A gap means no accounts, or figures that look wrong.</p>
+      <p className="text-sm text-muted">₹ crore. A gap means no accounts, or figures that look wrong. Hover or tap a gap to see why.</p>
       <h3 className="mt-4 text-base">Revenue</h3>
       <div className="h-56" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
@@ -86,7 +113,7 @@ export function Performance({ open }: { open: OpenSources }) {
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
             <XAxis dataKey="year" interval={0} fontSize={10} angle={-45} textAnchor="end" height={44} tickFormatter={(y: string) => y.slice(2)} />
             <YAxis width={40} tick={(props) => <CroreTick {...props} />} />
-            <Tooltip formatter={(v) => inChart(Number(v))} />
+            <Tooltip filterNull={false} content={ChartTooltip} formatter={(v) => inChart(Number(v))} />
             <Bar dataKey="Revenue" fill="var(--color-accent)" isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
@@ -103,7 +130,11 @@ export function Performance({ open }: { open: OpenSources }) {
             <XAxis dataKey="year" interval={0} fontSize={10} angle={-45} textAnchor="end" height={44} tickFormatter={(y: string) => y.slice(2)} />
             <YAxis width={40} tick={(props) => <CroreTick {...props} />} />
             <ReferenceLine y={0} stroke="var(--color-muted)" />
-            <Tooltip formatter={(v) => [inChart(Math.abs(Number(v))), Number(v) < 0 ? 'Loss' : 'Profit']} />
+            <Tooltip
+              filterNull={false}
+              content={ChartTooltip}
+              formatter={(v) => [inChart(Math.abs(Number(v))), Number(v) < 0 ? 'Loss' : 'Profit']}
+            />
             <Bar dataKey="Result" isAnimationActive={false}>
               {data.map((d) => (
                 <Cell key={d.year} fill={(d.Result ?? 0) < 0 ? 'var(--color-loss)' : 'var(--color-profit)'} />
