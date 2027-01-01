@@ -4,7 +4,9 @@ import { cleanFilings } from '../../domain/filings';
 import { groupByYear } from '../../domain/timeline';
 import { describeFiling, getObservations, getYears, type Year } from '../../domain/report';
 import { formatDate } from '../../lib/format';
+import { fullRupees, toRupees } from '../../lib/money';
 import { Card } from '../ui/Card';
+import { Money } from '../ui/Money';
 import { SourceLinks, type OpenSources } from './Sources';
 
 const years = getYears(filingsFile.filings);
@@ -14,9 +16,29 @@ const latest = usable[usable.length - 1];
 const observations = getObservations(filingsFile);
 
 const crore = (n: number) => `₹${n.toFixed(2)} crore`;
+/** The rounded crore text, with the exact rupee amount on hover. */
+const Crore = ({ n }: { n: number }) => <Money rupees={toRupees(n, 'crores')}>{crore(n)}</Money>;
+const inChart = (n: number) => (
+  <>
+    {crore(n)}
+    <br />
+    {fullRupees(toRupees(n, 'crores'))}
+  </>
+);
+
+/** Axis amounts are in crores; the browser shows the title on hover. */
+function CroreTick({ x, y, payload }: { x?: number | string; y?: number | string; payload?: { value: number } }) {
+  const value = payload?.value ?? 0;
+  return (
+    <text x={x} y={y} textAnchor="end" dominantBaseline="middle" fontSize={12} fill="var(--color-muted)" style={{ cursor: 'help' }}>
+      <title>{fullRupees(toRupees(value, 'crores'))}</title>
+      {value}
+    </text>
+  );
+}
 const result = (y: Year) => (
   <span className={y.profit! < 0 ? 'text-loss' : undefined}>
-    {y.profit! < 0 ? 'loss' : 'profit'} of {crore(Math.abs(y.profit!))}
+    {y.profit! < 0 ? 'loss' : 'profit'} of <Crore n={Math.abs(y.profit!)} />
   </span>
 );
 
@@ -25,7 +47,7 @@ export function Summary({ open }: { open: OpenSources }) {
   return (
     <Card>
       <p className="max-w-prose">
-        Revenue was {crore(first.revenue!)} in {first.year}, with a {result(first)}. By {latest.year} it was {crore(latest.revenue!)}, with a {result(latest)}.
+        Revenue was <Crore n={first.revenue!} /> in {first.year}, with a {result(first)}. By {latest.year} it was <Crore n={latest.revenue!} />, with a {result(latest)}.
         {observations.length > 0 && ` Read the ${observations.length} observations below before relying on the history.`}
       </p>
       <SourceLinks ids={[first.filing!.id, latest.filing!.id]} open={open} />
@@ -44,7 +66,7 @@ export function Highlights({ open }: { open: OpenSources }) {
       {items.map(({ label, value }) => (
         <Card key={label}>
           <p className="text-sm text-muted">{label}, {latest.year}</p>
-          <p className={`text-2xl font-semibold ${label === 'Loss' ? 'text-loss' : ''}`}>{crore(value)}</p>
+          <p className={`text-2xl font-semibold ${label === 'Loss' ? 'text-loss' : ''}`}><Crore n={value} /></p>
           <SourceLinks ids={[latest.filing!.id]} open={open} />
         </Card>
       ))}
@@ -63,8 +85,8 @@ export function Performance({ open }: { open: OpenSources }) {
           <BarChart data={data}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
             <XAxis dataKey="year" interval={0} fontSize={10} angle={-45} textAnchor="end" height={44} tickFormatter={(y: string) => y.slice(2)} />
-            <YAxis width={40} fontSize={12} />
-            <Tooltip formatter={(v) => crore(Number(v))} />
+            <YAxis width={40} tick={(props) => <CroreTick {...props} />} />
+            <Tooltip formatter={(v) => inChart(Number(v))} />
             <Bar dataKey="Revenue" fill="var(--color-accent)" isAnimationActive={false} />
           </BarChart>
         </ResponsiveContainer>
@@ -79,9 +101,9 @@ export function Performance({ open }: { open: OpenSources }) {
           <BarChart data={data}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
             <XAxis dataKey="year" interval={0} fontSize={10} angle={-45} textAnchor="end" height={44} tickFormatter={(y: string) => y.slice(2)} />
-            <YAxis width={40} fontSize={12} />
+            <YAxis width={40} tick={(props) => <CroreTick {...props} />} />
             <ReferenceLine y={0} stroke="var(--color-muted)" />
-            <Tooltip formatter={(v) => [crore(Math.abs(Number(v))), Number(v) < 0 ? 'Loss' : 'Profit']} />
+            <Tooltip formatter={(v) => [inChart(Math.abs(Number(v))), Number(v) < 0 ? 'Loss' : 'Profit']} />
             <Bar dataKey="Result" isAnimationActive={false}>
               {data.map((d) => (
                 <Cell key={d.year} fill={(d.Result ?? 0) < 0 ? 'var(--color-loss)' : 'var(--color-profit)'} />
@@ -99,8 +121,8 @@ export function Performance({ open }: { open: OpenSources }) {
               {years.map((y) => (
                 <tr key={y.year} className="border-t border-line">
                   <td>{y.year}</td>
-                  <td>{!y.filing ? 'Not filed' : y.suspect ? 'Unit in doubt' : crore(y.revenue!)}</td>
-                  <td className={(y.profit ?? 0) < 0 ? 'text-loss' : ''}>{!y.filing || y.suspect ? '–' : crore(y.profit!)}</td>
+                  <td>{!y.filing ? 'Not filed' : y.suspect ? 'Unit in doubt' : <Crore n={y.revenue!} />}</td>
+                  <td className={(y.profit ?? 0) < 0 ? 'text-loss' : ''}>{!y.filing || y.suspect ? '–' : <Crore n={y.profit!} />}</td>
                   <td>{y.filing && <SourceLinks ids={[y.filing.id]} open={open} />}</td>
                 </tr>
               ))}
@@ -144,7 +166,17 @@ export function Observations({ open }: { open: OpenSources }) {
       {observations.map((o) => (
         <Card key={o.title} tone="warning">
           <h3 className="text-base">{o.title}</h3>
-          <p className="max-w-prose text-sm">{o.detail}</p>
+          <p className="max-w-prose text-sm">
+            {o.amount ? (
+              <>
+                {o.detail.split(o.amount.text)[0]}
+                <Money rupees={o.amount.rupees}>{o.amount.text}</Money>
+                {o.detail.split(o.amount.text)[1]}
+              </>
+            ) : (
+              o.detail
+            )}
+          </p>
           <SourceLinks ids={o.sources} open={open} />
         </Card>
       ))}
