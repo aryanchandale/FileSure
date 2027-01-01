@@ -105,8 +105,7 @@ export function Performance({ open }: { open: OpenSources }) {
   const data = years.map((y) => ({ year: y.year, Revenue: y.suspect ? null : y.revenue, Result: y.suspect ? null : y.profit }));
   return (
     <Card>
-      <p className="text-sm text-muted">₹ crore. A gap means no accounts, or figures that look wrong. Hover or tap a gap to see why.</p>
-      <h3 className="mt-4 text-base">Revenue</h3>
+      <h3 className="text-base">Revenue</h3>
       <div className="h-56" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
@@ -143,6 +142,18 @@ export function Performance({ open }: { open: OpenSources }) {
           </BarChart>
         </ResponsiveContainer>
       </div>
+      <ul aria-label="Chart legend" className="my-3 flex flex-col gap-2 border-t border-line pt-3 text-sm text-muted sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6">
+        <li>Amounts in ₹ crore</li>
+        <li className="flex items-start gap-2">
+          <span aria-hidden="true" className="mt-1 size-3 shrink-0 border border-dashed border-muted" />
+          <span>
+            Gap: no accounts, or figures that look wrong. Hover or tap it to see why.{' '}
+            <a href="#observations" className="inline-block py-1 font-medium text-accent underline underline-offset-2">
+              View observations
+            </a>
+          </span>
+        </li>
+      </ul>
       <details className="text-sm">
         <summary className="cursor-pointer text-accent">Show as table</summary>
         <div className="overflow-x-auto">
