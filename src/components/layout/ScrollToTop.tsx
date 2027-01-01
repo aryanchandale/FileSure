@@ -28,7 +28,7 @@ export function ScrollToTop() {
       type="button"
       aria-label="Scroll to top"
       onClick={toTop}
-      className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 grid size-11 place-items-center rounded-full border border-line bg-surface text-accent shadow-md hover:border-accent sm:right-6"
+      className="fixed right-4 bottom-[calc(1rem+env(safe-area-inset-bottom))] z-30 grid size-11 place-items-center rounded-full border border-line bg-canvas text-accent-strong shadow-md hover:border-accent hover:bg-accent-light sm:right-6"
     >
       <ArrowUp aria-hidden="true" className="size-5" />
     </button>

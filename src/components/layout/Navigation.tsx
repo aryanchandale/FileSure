@@ -15,7 +15,7 @@ export function Navigation() {
         href={`#${id}`}
         onClick={() => setOpen(false)}
         aria-current={active === id ? 'location' : undefined}
-        className="block rounded-md px-3 py-2.5 text-sm text-muted hover:text-ink aria-[current]:font-medium aria-[current]:text-accent md:py-1.5"
+        className="block rounded-md px-3 py-2.5 text-sm text-muted hover:text-ink aria-[current]:bg-accent-light aria-[current]:font-medium aria-[current]:text-accent-strong md:py-1.5"
       >
         {label}
       </a>
