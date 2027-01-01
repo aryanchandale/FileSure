@@ -1,4 +1,5 @@
 import type { Filing, FilingsFile, MoneyUnit } from '../data/types';
+import { toRupees } from '../lib/money';
 import { cleanFilings } from './filings';
 
 type Accounts = Extract<Filing, { form: 'Accounts' }>;
@@ -48,6 +49,8 @@ export interface Observation {
   title: string;
   detail: string;
   sources: string[];
+  /** An abbreviated amount quoted in the detail, with its full value. */
+  amount?: { text: string; rupees: number };
 }
 
 export function getObservations(file: FilingsFile): Observation[] {
@@ -65,6 +68,10 @@ export function getObservations(file: FilingsFile): Observation[] {
         title: `${y.year} figures look mislabelled`,
         detail: `Filed as ${y.filing.revenue} ${y.filing.unit} of revenue, far below the years on either side. The unit may be wrong. These figures are left out of the chart and totals.`,
         sources: [y.filing.id],
+        amount: {
+          text: `${y.filing.revenue} ${y.filing.unit}`,
+          rupees: toRupees(y.filing.revenue, y.filing.unit),
+        },
       });
     }
     if (y.superseded.length > 0) {

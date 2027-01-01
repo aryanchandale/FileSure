@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { filingsFile } from '../../data/source';
 import { viewRecord } from '../../domain/record';
+import { Money } from '../ui/Money';
 
 export type OpenSources = (ids: string[]) => void;
 
@@ -41,10 +42,12 @@ export function SourceDrawer({ ids, onClose }: { ids: string[] | null; onClose: 
               <section key={section.heading} className="mt-3">
                 <h4 className="text-xs font-semibold text-muted">{section.heading}</h4>
                 <dl className="mt-1 divide-y divide-line text-sm">
-                  {section.rows.map(([label, value]) => (
+                  {section.rows.map(([label, value, rupees]) => (
                     <div key={label} className="flex justify-between gap-4 py-2">
                       <dt className="text-muted">{label}</dt>
-                      <dd className="text-right font-medium tabular-nums">{value}</dd>
+                      <dd className="text-right font-medium tabular-nums">
+                        {rupees === undefined ? value : <Money rupees={rupees}>{value}</Money>}
+                      </dd>
                     </div>
                   ))}
                 </dl>

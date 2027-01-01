@@ -1,25 +1,30 @@
 import type { Filing } from '../data/types';
 import { formatDate } from '../lib/format';
+import { toRupees } from '../lib/money';
 import { toIsoDate } from './filings';
+
+/** rupees is set only where the value is shown abbreviated. */
+export type Row = [label: string, value: string, rupees?: number];
 
 export interface RecordView {
   title: string;
-  sections: { heading: string; rows: [label: string, value: string][] }[];
+  sections: { heading: string; rows: Row[] }[];
 }
 
 const inr = (amount: number) => `${amount < 0 ? '−' : ''}₹${Math.abs(amount).toLocaleString('en-IN')}`;
 
 /** Amounts stay in the unit they were filed in. Nothing is converted or corrected. */
-function details(filing: Filing): [string, string][] {
+function details(filing: Filing): Row[] {
   switch (filing.form) {
     case 'Accounts': {
       const money = (value: number) =>
         filing.unit === 'rupees' ? inr(value) : `${inr(value)} ${filing.unit === 'lakhs' ? 'lakh' : 'crore'}`;
+      const full = (value: number) => (filing.unit === 'rupees' ? undefined : toRupees(value, filing.unit));
       return [
-        ['Revenue', money(filing.revenue)],
-        [filing.profit < 0 ? 'Loss' : 'Profit', money(Math.abs(filing.profit))],
+        ['Revenue', money(filing.revenue), full(filing.revenue)],
+        [filing.profit < 0 ? 'Loss' : 'Profit', money(Math.abs(filing.profit)), full(Math.abs(filing.profit))],
         ['Unit stated in the filing', filing.unit],
-        ...(filing.note ? [['Note on the filing', filing.note] as [string, string]] : []),
+        ...(filing.note ? [['Note on the filing', filing.note] as Row] : []),
       ];
     }
     case 'Incorporation':
@@ -57,7 +62,7 @@ export function viewRecord(filing: Filing): RecordView {
         rows: [
           ['Reference number', filing.id],
           ['Date filed', formatDate(toIsoDate(filing.filed))],
-          ...(filing.financial_year ? [['Financial year', filing.financial_year] as [string, string]] : []),
+          ...(filing.financial_year ? [['Financial year', filing.financial_year] as Row] : []),
         ],
       },
       { heading: 'What was filed', rows: details(filing) },
