@@ -2,12 +2,15 @@ import type { Filing } from '../data/types';
 import { formatDate } from '../lib/format';
 import { toRupees } from '../lib/money';
 import { toIsoDate } from './filings';
+import { filingLabel } from './labels';
 
 /** rupees is set only where the value is shown abbreviated. */
 export type Row = [label: string, value: string, rupees?: number];
 
 export interface RecordView {
   title: string;
+  /** The source ID, kept for traceability. */
+  reference: string;
   sections: { heading: string; rows: Row[] }[];
 }
 
@@ -42,25 +45,14 @@ function details(filing: Filing): Row[] {
   }
 }
 
-const TITLES: Record<Filing['form'], string> = {
-  Incorporation: 'Company incorporation',
-  Accounts: 'Annual accounts',
-  'Annual return': 'Annual return',
-  'Share allotment': 'Share allotment',
-  'Loan registered': 'Loan registration',
-  'Loan repaid': 'Loan repayment',
-  'Director joined': 'Director appointment',
-  'Director left': 'Director departure',
-};
-
 export function viewRecord(filing: Filing): RecordView {
   return {
-    title: TITLES[filing.form],
+    title: filingLabel(filing),
+    reference: filing.id,
     sections: [
       {
         heading: 'Filing',
         rows: [
-          ['Reference number', filing.id],
           ['Date filed', formatDate(toIsoDate(filing.filed))],
           ...(filing.financial_year ? [['Financial year', filing.financial_year] as Row] : []),
         ],

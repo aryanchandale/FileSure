@@ -12,6 +12,6 @@ describe('explainGap', () => {
 
   it('quotes the filed figure for the doubtful year', () => {
     expect(gaps[1]!.reason).toContain('8.91 lakhs (₹8,91,000)');
-    expect(gaps[1]!.reason).toContain('S1239');
+    expect(gaps[1]!.reason).toContain('Annual accounts 2023-24');
   });
 });

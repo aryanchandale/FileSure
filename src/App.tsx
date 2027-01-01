@@ -15,7 +15,7 @@ export default function App() {
   const [sources, setSources] = useState<string[] | null>(null);
   return (
     <AppShell>
-      <CompanyHeader overview={overview} />
+      <CompanyHeader overview={overview} open={setSources} />
       {SECTIONS.map(({ id, title }) => {
         const Content = content[id];
         return (
