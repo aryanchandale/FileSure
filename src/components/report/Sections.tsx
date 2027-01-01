@@ -1,6 +1,7 @@
-import { Bar, BarChart, CartesianGrid, Cell, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Bar, BarChart, CartesianGrid, Cell, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { filingsFile } from '../../data/source';
 import { cleanFilings } from '../../domain/filings';
+import { groupByYear } from '../../domain/timeline';
 import { describeFiling, getObservations, getYears, type Year } from '../../domain/report';
 import { formatDate } from '../../lib/format';
 import { Card } from '../ui/Card';
@@ -52,22 +53,38 @@ export function Highlights({ open }: { open: OpenSources }) {
 }
 
 export function Performance({ open }: { open: OpenSources }) {
-  const data = years.map((y) => ({ year: y.year, Revenue: y.suspect ? null : y.revenue, Profit: y.suspect ? null : y.profit }));
+  const data = years.map((y) => ({ year: y.year, Revenue: y.suspect ? null : y.revenue, Result: y.suspect ? null : y.profit }));
   return (
     <Card>
-      <p className="text-sm text-muted">₹ crore. Losses are shown in red. A gap means no accounts, or figures that look wrong.</p>
-      <div className="h-72" aria-hidden="true">
+      <p className="text-sm text-muted">₹ crore. A gap means no accounts, or figures that look wrong.</p>
+      <h3 className="mt-4 text-base">Revenue</h3>
+      <div className="h-56" aria-hidden="true">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={data}>
             <CartesianGrid vertical={false} stroke="var(--color-line)" />
-            <XAxis dataKey="year" fontSize={12} />
-            <YAxis width={36} fontSize={12} />
+            <XAxis dataKey="year" interval={0} fontSize={10} angle={-45} textAnchor="end" height={44} tickFormatter={(y: string) => y.slice(2)} />
+            <YAxis width={40} fontSize={12} />
             <Tooltip formatter={(v) => crore(Number(v))} />
-            <Legend />
-            <Bar dataKey="Revenue" fill="var(--color-accent)" />
-            <Bar dataKey="Profit" fill="var(--color-profit)">
+            <Bar dataKey="Revenue" fill="var(--color-accent)" isAnimationActive={false} />
+          </BarChart>
+        </ResponsiveContainer>
+      </div>
+      <h3 className="mt-6 text-base">Profit and loss</h3>
+      <ul className="mt-1 mb-2 flex gap-4 text-sm">
+        <li className="flex items-center gap-1.5"><span className="size-3 bg-profit" aria-hidden="true" />Profit (above zero)</li>
+        <li className="flex items-center gap-1.5"><span className="size-3 bg-loss" aria-hidden="true" />Loss (below zero)</li>
+      </ul>
+      <div className="h-56" aria-hidden="true">
+        <ResponsiveContainer width="100%" height="100%">
+          <BarChart data={data}>
+            <CartesianGrid vertical={false} stroke="var(--color-line)" />
+            <XAxis dataKey="year" interval={0} fontSize={10} angle={-45} textAnchor="end" height={44} tickFormatter={(y: string) => y.slice(2)} />
+            <YAxis width={40} fontSize={12} />
+            <ReferenceLine y={0} stroke="var(--color-muted)" />
+            <Tooltip formatter={(v) => [crore(Math.abs(Number(v))), Number(v) < 0 ? 'Loss' : 'Profit']} />
+            <Bar dataKey="Result" isAnimationActive={false}>
               {data.map((d) => (
-                <Cell key={d.year} fill={(d.Profit ?? 0) < 0 ? 'var(--color-loss)' : 'var(--color-profit)'} />
+                <Cell key={d.year} fill={(d.Result ?? 0) < 0 ? 'var(--color-loss)' : 'var(--color-profit)'} />
               ))}
             </Bar>
           </BarChart>
@@ -97,15 +114,27 @@ export function Performance({ open }: { open: OpenSources }) {
 
 export function Timeline({ open }: { open: OpenSources }) {
   return (
-    <ol className="border-l border-line pl-4">
-      {cleanFilings(filingsFile.filings).map((f) => (
-        <li key={f.id} className="pb-4">
-          <p className="text-xs text-muted">Filed {formatDate(f.filed)}</p>
-          <p className="text-sm">{describeFiling(f)}</p>
-          <SourceLinks ids={[f.id]} open={open} />
-        </li>
-      ))}
-    </ol>
+    <>
+      <p className="mb-4 text-xs text-muted">
+        Newest first. Records without a stated financial year are placed by filing date (April to March).
+      </p>
+      <ol className="space-y-6">
+        {groupByYear(cleanFilings(filingsFile.filings)).map(({ year, filings }) => (
+          <li key={year}>
+            <h3 className="text-base">{year}</h3>
+            <ol className="mt-2 border-l border-line pl-4">
+              {filings.map((f) => (
+                <li key={f.id} className="pb-4 last:pb-0">
+                  <p className="text-xs text-muted">Filed {formatDate(f.filed)}</p>
+                  <p className="text-sm">{describeFiling(f)}</p>
+                  <SourceLinks ids={[f.id]} open={open} />
+                </li>
+              ))}
+            </ol>
+          </li>
+        ))}
+      </ol>
+    </>
   );
 }
 
