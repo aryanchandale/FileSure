@@ -1,11 +1,11 @@
-import { CalendarRange, FlaskConical, TriangleAlert } from 'lucide-react';
+import { CalendarRange, FlaskConical } from 'lucide-react';
 import type { CompanyOverview } from '../../domain/company';
 import { formatDate } from '../../lib/format';
 import { SourceLinks, type OpenSources } from '../report/Sources';
 import { Badge } from '../ui/Badge';
 
 export function CompanyHeader({ overview, open }: { overview: CompanyOverview; open: OpenSources }) {
-  const { name, dataNote, incorporation, directors, firstYear, lastYear, missingYears } = overview;
+  const { name, dataNote, incorporation, directors, firstYear, lastYear } = overview;
 
   const facts: { label: string; value: string; sourceId?: string }[] = [];
   if (incorporation) {
@@ -19,11 +19,6 @@ export function CompanyHeader({ overview, open }: { overview: CompanyOverview; o
         {firstYear && lastYear && (
           <Badge icon={CalendarRange}>
             Accounts FY {firstYear} to {lastYear}
-          </Badge>
-        )}
-        {missingYears.length > 0 && (
-          <Badge icon={TriangleAlert} tone="warning">
-            No accounts for {missingYears.join(', ')}
           </Badge>
         )}
         <Badge icon={FlaskConical}>Fictional data</Badge>

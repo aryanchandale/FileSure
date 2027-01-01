@@ -53,7 +53,7 @@ export function SourceDrawer({ ids, onClose }: { ids: string[] | null; onClose: 
   const records = filingsFile.filings.filter((f) => ids?.includes(f.id));
 
   return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby="source-title" className="my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-md bg-surface p-5 text-ink backdrop:bg-ink/30">
+    <dialog ref={ref} onClose={onClose} aria-labelledby="source-title" className="my-0 mr-0 ml-auto h-dvh max-h-none w-full max-w-md overscroll-contain bg-surface p-5 text-ink backdrop:bg-ink/30">
       <button type="button" className="py-1 text-sm text-accent underline" onClick={onClose}>Close</button>
       <h2 id="source-title" className="mt-3 text-lg">{records.length > 1 ? 'Source records' : 'Source record'}</h2>
       <p className="mt-1 text-sm text-muted">What each filing says, with amounts in the unit it was filed in.</p>

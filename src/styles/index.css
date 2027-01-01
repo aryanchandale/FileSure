@@ -21,6 +21,13 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    /* Keeps the page from shifting sideways when its scrollbar is hidden. */
+    scrollbar-gutter: stable;
+  }
+
+  /* The page stays still while a panel is open, and scrolls again once it closes. */
+  html:has(dialog[open]) {
+    overflow: hidden;
   }
 
   body {
