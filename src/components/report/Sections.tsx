@@ -106,11 +106,11 @@ export function Performance({ open }: { open: OpenSources }) {
   const data = years.map((y) => ({ year: y.year, Revenue: y.suspect ? null : y.revenue, Result: y.suspect ? null : y.profit }));
   return (
     <Card>
-      <div className="mb-5 rounded-lg border border-line bg-canvas px-3 py-2.5 sm:px-4">
+      <div className="mb-5 rounded-lg border border-line bg-accent-pale px-3 py-2.5 sm:px-4">
         <p className="text-sm font-medium">₹ crore</p>
         <p className="mt-1 text-sm text-muted">
           A gap means no accounts, or figures that look wrong. Hover or tap a gap to see why.{' '}
-          <a href="#observations" className="inline-block py-1 font-medium text-accent underline underline-offset-2">
+          <a href="#observations" className="inline-block py-1 font-medium text-accent-strong underline underline-offset-2">
             View observations
           </a>
         </p>
@@ -153,7 +153,7 @@ export function Performance({ open }: { open: OpenSources }) {
         </ResponsiveContainer>
       </div>
       <details className="text-sm">
-        <summary className="cursor-pointer text-accent">Show as table</summary>
+        <summary className="cursor-pointer text-accent-strong">Show as table</summary>
         <div className="overflow-x-auto">
           <table className="mt-3 w-full text-left text-xs tabular-nums sm:text-sm [&_td]:py-2.5 [&_td]:pr-1.5 [&_td]:align-middle sm:[&_td]:pr-3 [&_th]:pr-1.5 sm:[&_th]:pr-3 [&_th]:pb-2 [&_th]:text-xs [&_th]:font-medium [&_th]:text-muted">
             <thead><tr><th>Year</th><th>Revenue</th><th>Profit or loss</th><th>Source</th></tr></thead>

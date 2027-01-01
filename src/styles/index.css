@@ -4,12 +4,16 @@
 @theme {
   --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 
-  --color-canvas: #fafaf9;
-  --color-surface: #ffffff;
-  --color-ink: #111827;
-  --color-muted: #5b6472;
-  --color-line: #e5e7eb;
-  --color-accent: #1d4ed8;
+  /* FileSure palette. accent marks shapes; accent-strong is for text, where it reads better. */
+  --color-canvas: #ffffff;
+  --color-surface: #fafafb;
+  --color-ink: #25232a;
+  --color-muted: #667085;
+  --color-line: #e2e2e7;
+  --color-accent: #a45bb2;
+  --color-accent-strong: #773c89;
+  --color-accent-light: #f3eaf6;
+  --color-accent-pale: #faf6fb;
   --color-profit: #047857;
   --color-loss: #b42318;
   --color-warning: #92400e;
