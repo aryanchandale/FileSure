@@ -14,7 +14,7 @@ export function CompanyHeader({ overview, open }: { overview: CompanyOverview; o
   if (directors.length > 0) facts.push({ label: 'Directors on record', value: directors.join(', ') });
 
   return (
-    <div className="py-8 sm:py-10">
+    <div className="py-6 sm:py-10">
       <div className="flex flex-wrap gap-2">
         {firstYear && lastYear && (
           <Badge icon={CalendarRange}>
@@ -23,7 +23,7 @@ export function CompanyHeader({ overview, open }: { overview: CompanyOverview; o
         )}
         <Badge icon={FlaskConical}>Fictional data</Badge>
       </div>
-      <h1 className="mt-4 text-3xl sm:text-4xl">{name}</h1>
+      <h1 className="mt-4 text-2xl sm:text-4xl">{name}</h1>
       <dl className="mt-4 flex flex-col gap-3 text-sm sm:flex-row sm:gap-10">
         {facts.map((fact) => (
           <div key={fact.label}>

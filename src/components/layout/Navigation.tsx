@@ -33,7 +33,7 @@ export function Navigation() {
             <FileCheck2 aria-hidden="true" className="size-5 text-accent" />
             FileSure
           </a>
-          <ul className="hidden gap-1 md:flex">{links}</ul>
+          <ul className="hidden gap-1 md:-mr-3 md:flex">{links}</ul>
           <button
             type="button"
             className="-mr-2 grid size-11 place-items-center md:hidden"
