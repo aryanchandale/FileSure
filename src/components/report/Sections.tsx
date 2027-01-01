@@ -11,6 +11,7 @@ import {
   YAxis,
   type TooltipContentProps,
 } from 'recharts';
+import { TriangleAlert } from 'lucide-react';
 import { filingsFile } from '../../data/source';
 import { cleanFilings } from '../../domain/filings';
 import { explainGap } from '../../domain/gaps';
@@ -28,7 +29,7 @@ const first = usable[0];
 const latest = usable[usable.length - 1];
 const observations = getObservations(filingsFile);
 
-const crore = (n: number) => `₹${n.toFixed(2)} crore`;
+const crore = (n: number) => `${n < 0 ? '−\u2060' : ''}₹${Math.abs(n).toFixed(2)} crore`;
 /** The rounded crore text, with the exact rupee amount on hover. */
 const Crore = ({ n }: { n: number }) => <Money rupees={toRupees(n, 'crores')}>{crore(n)}</Money>;
 const inChart = (n: number) => (
@@ -73,7 +74,7 @@ export function Summary({ open }: { open: OpenSources }) {
   if (!first || !latest) return <Card>No usable accounts.</Card>;
   return (
     <Card>
-      <p className="max-w-prose">
+      <p className="max-w-prose text-base leading-7 sm:text-lg sm:leading-8">
         Revenue was <Crore n={first.revenue!} /> in {first.year}, with a {result(first)}. By {latest.year} it was <Crore n={latest.revenue!} />, with a {result(latest)}.
         {observations.length > 0 && ` Read the ${observations.length} observations below before relying on the history.`}
       </p>
@@ -89,11 +90,11 @@ export function Highlights({ open }: { open: OpenSources }) {
     { label: latest.profit! < 0 ? 'Loss' : 'Profit', value: Math.abs(latest.profit!) },
   ];
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid grid-cols-2 gap-3">
       {items.map(({ label, value }) => (
         <Card key={label}>
           <p className="text-sm text-muted">{label}, {latest.year}</p>
-          <p className={`text-2xl font-semibold ${label === 'Loss' ? 'text-loss' : ''}`}><Crore n={value} /></p>
+          <p className={`mt-1 text-xl font-semibold tracking-tight tabular-nums sm:text-3xl ${label === 'Loss' ? 'text-loss' : ''}`}><Crore n={value} /></p>
           <SourceLinks ids={[latest.filing!.id]} open={open} />
         </Card>
       ))}
@@ -154,12 +155,12 @@ export function Performance({ open }: { open: OpenSources }) {
       <details className="text-sm">
         <summary className="cursor-pointer text-accent">Show as table</summary>
         <div className="overflow-x-auto">
-          <table className="mt-2 w-full text-left">
+          <table className="mt-3 w-full text-left text-xs tabular-nums sm:text-sm [&_td]:py-2.5 [&_td]:pr-1.5 [&_td]:align-middle sm:[&_td]:pr-3 [&_th]:pr-1.5 sm:[&_th]:pr-3 [&_th]:pb-2 [&_th]:text-xs [&_th]:font-medium [&_th]:text-muted">
             <thead><tr><th>Year</th><th>Revenue</th><th>Profit or loss</th><th>Source</th></tr></thead>
             <tbody>
               {years.map((y) => (
                 <tr key={y.year} className="border-t border-line">
-                  <td>{y.year}</td>
+                  <td className="whitespace-nowrap">{y.year}</td>
                   <td>{!y.filing ? 'Not filed' : y.suspect ? 'Unit in doubt' : <Crore n={y.revenue!} />}</td>
                   <td className={(y.profit ?? 0) < 0 ? 'text-loss' : ''}>{!y.filing || y.suspect ? '–' : <Crore n={y.profit!} />}</td>
                   <td>{y.filing && <SourceLinks ids={[y.filing.id]} open={open} caption="view" />}</td>
@@ -201,11 +202,14 @@ export function Timeline({ open }: { open: OpenSources }) {
 
 export function Observations({ open }: { open: OpenSources }) {
   return (
-    <div className="space-y-3">
+    <div className="grid gap-3 md:grid-cols-2">
       {observations.map((o) => (
-        <Card key={o.title} tone="warning">
-          <h3 className="text-base">{o.title}</h3>
-          <p className="max-w-prose text-sm">
+        <Card key={o.title}>
+          <h3 className="flex items-start gap-2 text-base">
+            <TriangleAlert aria-hidden="true" className="mt-1 size-4 shrink-0 text-warning" />
+            {o.title}
+          </h3>
+          <p className="mt-2 max-w-prose text-sm text-muted">
             {o.amount ? (
               <>
                 {o.detail.split(o.amount.text)[0]}

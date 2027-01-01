@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Navigation } from './Navigation';
+import { ScrollToTop } from './ScrollToTop';
 
 export function AppShell({ children }: { children: ReactNode }) {
   return (
@@ -11,9 +12,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <main id="main" className="mx-auto max-w-5xl px-4 sm:px-6">
         {children}
       </main>
-      <footer className="mx-auto max-w-5xl border-t border-line px-4 py-6 text-xs text-muted sm:px-6">
-        Based only on the supplied filings. Not financial or legal advice.
+      <footer className="mx-auto max-w-5xl px-4 text-xs text-muted sm:px-6">
+        <p className="border-t border-line pt-6 pb-20">Based only on the supplied filings. Not financial or legal advice.</p>
       </footer>
+      <ScrollToTop />
     </div>
   );
 }
