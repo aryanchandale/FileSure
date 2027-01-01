@@ -154,7 +154,7 @@ export function Performance({ open }: { open: OpenSources }) {
                   <td>{y.year}</td>
                   <td>{!y.filing ? 'Not filed' : y.suspect ? 'Unit in doubt' : <Crore n={y.revenue!} />}</td>
                   <td className={(y.profit ?? 0) < 0 ? 'text-loss' : ''}>{!y.filing || y.suspect ? '–' : <Crore n={y.profit!} />}</td>
-                  <td>{y.filing && <SourceLinks ids={[y.filing.id]} open={open} />}</td>
+                  <td>{y.filing && <SourceLinks ids={[y.filing.id]} open={open} caption="view" />}</td>
                 </tr>
               ))}
             </tbody>
@@ -180,7 +180,7 @@ export function Timeline({ open }: { open: OpenSources }) {
                 <li key={f.id} className="pb-4 last:pb-0">
                   <p className="text-xs text-muted">Filed {formatDate(f.filed)}</p>
                   <p className="text-sm">{describeFiling(f)}</p>
-                  <SourceLinks ids={[f.id]} open={open} />
+                  <SourceLinks ids={[f.id]} open={open} caption="kind" />
                 </li>
               ))}
             </ol>

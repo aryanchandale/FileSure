@@ -1,18 +1,17 @@
 import { CalendarRange, FlaskConical, TriangleAlert } from 'lucide-react';
 import type { CompanyOverview } from '../../domain/company';
 import { formatDate } from '../../lib/format';
+import { SourceLinks, type OpenSources } from '../report/Sources';
 import { Badge } from '../ui/Badge';
 
-export function CompanyHeader({ overview }: { overview: CompanyOverview }) {
+export function CompanyHeader({ overview, open }: { overview: CompanyOverview; open: OpenSources }) {
   const { name, dataNote, incorporation, directors, firstYear, lastYear, missingYears } = overview;
 
-  const facts = [
-    incorporation && {
-      label: 'Incorporation filed',
-      value: `${formatDate(incorporation.date)} (${incorporation.sourceId})`,
-    },
-    directors.length > 0 && { label: 'Directors on record', value: directors.join(', ') },
-  ].filter((fact) => !!fact);
+  const facts: { label: string; value: string; sourceId?: string }[] = [];
+  if (incorporation) {
+    facts.push({ label: 'Incorporation filed', value: formatDate(incorporation.date), sourceId: incorporation.sourceId });
+  }
+  if (directors.length > 0) facts.push({ label: 'Directors on record', value: directors.join(', ') });
 
   return (
     <div className="py-8 sm:py-10">
@@ -34,7 +33,10 @@ export function CompanyHeader({ overview }: { overview: CompanyOverview }) {
         {facts.map((fact) => (
           <div key={fact.label}>
             <dt className="text-muted">{fact.label}</dt>
-            <dd className="mt-0.5 font-medium">{fact.value}</dd>
+            <dd className="mt-0.5 font-medium">
+              {fact.value}
+              {fact.sourceId && <SourceLinks ids={[fact.sourceId]} open={open} caption="kind" />}
+            </dd>
           </div>
         ))}
       </dl>

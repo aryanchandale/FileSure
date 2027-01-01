@@ -1,4 +1,5 @@
 import { fullRupees, toRupees } from '../lib/money';
+import { filingLabel } from './labels';
 import type { Year } from './report';
 
 export interface Gap {
@@ -19,7 +20,7 @@ export function explainGap({ year, filing, suspect }: Year): Gap | null {
     const full = fullRupees(toRupees(filing.revenue, filing.unit));
     return {
       title: `${year}: figures need checking`,
-      reason: `Accounts were filed (${filing.id}), but the unit looks wrong. They show revenue of ${filing.revenue} ${filing.unit} (${full}), far below the years on either side. The figures are left off the chart until checked.`,
+      reason: `Accounts were filed (${filingLabel(filing)}), but the unit looks wrong. They show revenue of ${filing.revenue} ${filing.unit} (${full}), far below the years on either side. The figures are left off the chart until checked.`,
     };
   }
   return null;
