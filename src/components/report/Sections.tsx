@@ -107,8 +107,7 @@ export function Performance({ open }: { open: OpenSources }) {
   return (
     <Card>
       <div className="mb-5 rounded-lg border border-line bg-accent-pale px-3 py-2.5 sm:px-4">
-        <p className="text-sm font-medium">₹ crore</p>
-        <p className="mt-1 text-sm text-muted">
+        <p className="text-sm text-muted">
           A gap means no accounts, or figures that look wrong. Hover or tap a gap to see why.{' '}
           <a href="#observations" className="inline-block py-1 font-medium text-accent-strong underline underline-offset-2">
             View observations
